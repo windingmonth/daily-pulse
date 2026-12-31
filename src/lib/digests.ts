@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DigestCategory, DigestIssue } from './types';
+import type { DigestCategory, DigestIssue, DigestItem } from './types';
 
 const DIGESTS_DIR = path.join(process.cwd(), 'content', 'digests');
 
@@ -27,7 +27,7 @@ export const CATEGORY_META: Record<
     shortLabel: 'X 讨论',
     badgeClass:
       'bg-zinc-100 text-zinc-700 ring-zinc-300/80 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700',
-    dotClass: 'bg-zinc-800 dark:bg-zinc-200',
+    dotClass: 'bg-zinc-900 dark:bg-zinc-100',
   },
   youtube: {
     label: 'YouTube 热门视频',
@@ -60,4 +60,19 @@ export function loadAllDigests(): DigestIssue[] {
     }
   }
   return issues;
+}
+
+export function findArticle(
+  issueId: string,
+  itemId: string,
+): { issue: DigestIssue; item: DigestItem; related: DigestItem[] } | null {
+  const issues = loadAllDigests();
+  const issue = issues.find((i) => i.id === issueId);
+  if (!issue) return null;
+  const item = issue.items.find((it) => it.id === itemId);
+  if (!item) return null;
+  const related = issue.items
+    .filter((it) => it.id !== item.id && it.category === item.category)
+    .slice(0, 3);
+  return { issue, item, related };
 }

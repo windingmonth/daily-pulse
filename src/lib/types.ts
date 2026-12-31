@@ -5,6 +5,8 @@ export interface DigestHighlight {
   summary: string;
   url: string;
   category: DigestCategory;
+  itemId?: string;
+  thumbnail?: string;
 }
 
 export interface DigestItem {
@@ -13,14 +15,19 @@ export interface DigestItem {
   categoryLabel: string;
   title: string;
   summary: string;
+  content: string;
+  snippets?: string[];
   url: string;
   age?: string;
   source?: string;
+  sourceName?: string;
+  sourceIcon?: string;
   creator?: string;
   duration?: string;
   views?: string;
   thumbnail?: string;
   isVideo?: boolean;
+  youtubeId?: string;
 }
 
 export interface DigestIssue {
