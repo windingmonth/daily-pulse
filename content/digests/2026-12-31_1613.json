@@ -13,14 +13,16 @@
       "summary": "传 Anthropic Model 9 将于 1 月开练以实现 AGI，而 OpenAI 多个型号（Sol, Luna, Astra）预计 2027 年 1 月首周密集推出。",
       "url": "https://x.com/DanDr1s/status/2136219127299572156",
       "category": "x",
-      "itemId": "x-2136219127299572156"
+      "itemId": "x-2136219127299572156",
+      "thumbnail": "/images/covers/x-2136219127299572156.jpg"
     },
     {
       "title": "Google 证实两款杰米奈（Gemini）模型源代码在网络攻击中遭盗取",
       "summary": "NHK 与 AIDB 报道，谷歌已公开承认其两种 Gemini AI 模型的代码副本被非法提取，引发行业对模型安全的担忧。",
       "url": "https://x.com/NHKWORLD_News/status/2138533454384107767",
       "category": "x",
-      "itemId": "x-2138533454384107767"
+      "itemId": "x-2138533454384107767",
+      "thumbnail": "/images/covers/x-2138533454384107767.jpg"
     },
     {
       "title": "2027 年全球 AI 支出将突破 4 万亿美元，约 40% 企业软件将由智能体驱动",
@@ -76,7 +78,9 @@
       },
       "hasFullText": true,
       "isVideo": false,
-      "engagementScore": 8788
+      "engagementScore": 8788,
+      "thumbnail": "/images/covers/x-2136821930057470015.jpg",
+      "thumbnailSource": "generated"
     },
     {
       "id": "x-2136219127299572156",
@@ -112,7 +116,9 @@
         "url": "https://x.com/dummerspast39/status/2136191233961685476"
       },
       "isVideo": false,
-      "engagementScore": 1472
+      "engagementScore": 1472,
+      "thumbnail": "/images/covers/x-2136219127299572156.jpg",
+      "thumbnailSource": "generated"
     },
     {
       "id": "x-2137039425867845663",
@@ -438,7 +444,9 @@
       },
       "hasFullText": true,
       "isVideo": false,
-      "engagementScore": 12
+      "engagementScore": 12,
+      "thumbnail": "/images/covers/x-2138533454384107767.jpg",
+      "thumbnailSource": "generated"
     },
     {
       "id": "x-2136160213598195906",

@@ -4,45 +4,35 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BadgeCheck,
+  Bookmark,
   Calendar,
   Clock,
+  Eye,
   FileText,
   Flame,
+  Heart,
+  MessageCircle,
   Moon,
   Play,
+  Repeat2,
   Search,
   Sparkles,
   Sun,
   X,
 } from 'lucide-react';
 import CoverImage from '@/components/CoverImage';
-import type { DigestCategory, DigestIssue, DigestItem } from '@/lib/types';
+import { formatCount, type DigestCategory, type DigestIssue, type DigestItem } from '@/lib/types';
 
 type FilterTab = 'all' | DigestCategory;
 
-const TABS: Array<{ key: FilterTab; label: string }> = [
+const ALL_TABS: Array<{ key: FilterTab; label: string }> = [
   { key: 'all', label: '精选总览' },
+  { key: 'x', label: '𝕏 X 深度动态' },
+  { key: 'youtube', label: 'YouTube 视频' },
   { key: 'tech', label: '科技与 AI' },
   { key: 'entertainment', label: '娱乐与文化' },
-  { key: 'x', label: 'X 热门讨论' },
-  { key: 'youtube', label: 'YouTube 视频' },
 ];
-
-const BADGE_CLASS: Record<DigestCategory, string> = {
-  tech: 'bg-blue-50 text-blue-700 ring-blue-200/80 dark:bg-blue-950/70 dark:text-blue-300 dark:ring-blue-800/70',
-  entertainment:
-    'bg-rose-50 text-rose-700 ring-rose-200/80 dark:bg-rose-950/70 dark:text-rose-300 dark:ring-rose-800/70',
-  x: 'bg-zinc-100 text-zinc-800 ring-zinc-300/80 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700',
-  youtube:
-    'bg-red-50 text-red-700 ring-red-200/80 dark:bg-red-950/70 dark:text-red-300 dark:ring-red-800/70',
-};
-
-const LABEL_MAP: Record<DigestCategory, string> = {
-  tech: '科技与 AI',
-  entertainment: '娱乐与文化',
-  x: 'X 讨论',
-  youtube: 'YouTube',
-};
 
 function BriefingText({
   markdown,
@@ -146,11 +136,154 @@ function BriefingText({
   );
 }
 
-function EditorialCard({ item, issueId }: { item: DigestItem; issueId: string }) {
+function XPostCard({ item, issueId }: { item: DigestItem; issueId: string }) {
+  const photos = item.photos ?? [];
+  const hasRealMedia = photos.length > 0 || Boolean(item.videoUrl) || Boolean(item.thumbnail);
+
   return (
     <Link
       href={`/articles/${issueId}/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.12)] dark:border-zinc-800/90 dark:bg-zinc-900/80 dark:hover:border-zinc-700"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.12)] dark:border-zinc-800 dark:bg-zinc-900/85 dark:hover:border-zinc-700"
+    >
+      {/* Author header */}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {item.authorAvatar ? (
+            <img
+              src={item.authorAvatar}
+              alt={item.authorName || item.authorHandle || ''}
+              referrerPolicy="no-referrer"
+              className="h-10 w-10 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-zinc-700"
+            />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-700">
+              {(item.authorName || item.sourceName || 'X').slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1">
+              <span className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                {item.authorName || item.sourceName || item.source}
+              </span>
+              {item.authorVerified && (
+                <BadgeCheck className="h-4 w-4 shrink-0 fill-sky-500 text-white" />
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="truncate">
+                {item.authorHandle ? `@${item.authorHandle}` : item.creator || item.source}
+              </span>
+              {item.authorFollowers ? (
+                <span className="shrink-0">· {formatCount(item.authorFollowers)} 粉丝</span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+          𝕏
+        </span>
+      </div>
+
+      {/* Tweet text */}
+      <p className="mb-3.5 line-clamp-5 whitespace-pre-line text-[14px] leading-relaxed text-zinc-800 transition-colors group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
+        {item.content || item.summary}
+      </p>
+
+      {/* Media gallery (real photos or video thumbnail) */}
+      {hasRealMedia && (
+        <div className="mb-3.5 overflow-hidden rounded-xl border border-zinc-200/70 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800">
+          {photos.length >= 2 ? (
+            <div className="grid aspect-[16/10] grid-cols-2 gap-0.5">
+              {photos.slice(0, 4).map((p, idx) => (
+                <div key={p + idx} className="relative h-full w-full overflow-hidden">
+                  <CoverImage src={p} alt={item.title} category="x" compact />
+                  {idx === 3 && photos.length > 4 && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-bold text-white">
+                      +{photos.length - 4}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <CoverImage
+                src={photos[0] || item.thumbnail}
+                alt={item.title}
+                category="x"
+                className="transition-transform duration-500 group-hover:scale-105"
+              />
+              {item.videoUrl && (
+                <>
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    </span>
+                  </div>
+                  {item.duration && (
+                    <span className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                      {item.duration}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Quoted tweet preview */}
+      {item.quote && (
+        <div className="mb-3.5 rounded-xl border border-zinc-200/80 bg-zinc-50/90 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
+          <div className="mb-1 font-semibold text-zinc-700 dark:text-zinc-300">
+            {item.quote.authorName}{' '}
+            <span className="font-normal text-zinc-400">@{item.quote.authorHandle}</span>
+          </div>
+          <p className="line-clamp-2 text-zinc-600 dark:text-zinc-400">{item.quote.text}</p>
+        </div>
+      )}
+
+      {/* Metrics footer */}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+        {item.metrics ? (
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1" title="点赞">
+              <Heart className="h-3.5 w-3.5 text-rose-500" />
+              {formatCount(item.metrics.likes)}
+            </span>
+            <span className="inline-flex items-center gap-1" title="转发">
+              <Repeat2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              {formatCount(item.metrics.reposts)}
+            </span>
+            <span className="inline-flex items-center gap-1" title="回复">
+              <MessageCircle className="h-3.5 w-3.5" />
+              {formatCount(item.metrics.replies)}
+            </span>
+            <span className="inline-flex items-center gap-1" title="书签">
+              <Bookmark className="h-3.5 w-3.5 text-amber-500" />
+              {formatCount(item.metrics.bookmarks)}
+            </span>
+            {item.metrics.views > 0 && (
+              <span className="inline-flex items-center gap-1" title="浏览">
+                <Eye className="h-3.5 w-3.5" />
+                {formatCount(item.metrics.views)}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="truncate">{item.age || '站内阅读'}</span>
+        )}
+        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-orange-600" />
+      </div>
+    </Link>
+  );
+}
+
+function LegacyArticleCard({ item, issueId }: { item: DigestItem; issueId: string }) {
+  return (
+    <Link
+      href={`/articles/${issueId}/${item.id}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/80"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <CoverImage
@@ -159,47 +292,17 @@ function EditorialCard({ item, issueId }: { item: DigestItem; issueId: string })
           category={item.category}
           className="transition-transform duration-500 group-hover:scale-105"
         />
-        <span
-          className={`absolute left-3 top-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm backdrop-blur-md ring-1 ring-inset ${BADGE_CLASS[item.category]}`}
-        >
-          {LABEL_MAP[item.category]}
-        </span>
       </div>
-
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          {item.sourceIcon && (
-            <img
-              src={item.sourceIcon}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="h-4 w-4 rounded-sm object-cover"
-            />
-          )}
-          <span className="truncate font-medium">{item.sourceName || item.source}</span>
-          {item.age && (
-            <>
-              <span className="text-zinc-300 dark:text-zinc-600">·</span>
-              <span className="shrink-0">{item.age}</span>
-            </>
-          )}
-        </div>
-
-        <h3 className="mb-2 line-clamp-2 font-serif text-[17px] font-bold leading-snug text-zinc-900 transition-colors group-hover:text-orange-600 dark:text-zinc-50 dark:group-hover:text-orange-400">
+        <span className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
+          {item.sourceName || item.source} {item.age ? `· ${item.age}` : ''}
+        </span>
+        <h3 className="mb-2 line-clamp-2 font-serif text-[17px] font-bold leading-snug text-zinc-900 group-hover:text-orange-600 dark:text-zinc-50 dark:group-hover:text-orange-400">
           {item.title}
         </h3>
-
         <p className="line-clamp-2 flex-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           {item.summary}
         </p>
-
-        <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-          <span>{item.snippets?.length ? `已采集 ${item.snippets.length + 1} 段正文` : '站内摘要'}</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-zinc-800 transition-colors group-hover:text-orange-600 dark:text-zinc-200 dark:group-hover:text-orange-400">
-            阅读
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-          </span>
-        </div>
       </div>
     </Link>
   );
@@ -328,10 +431,10 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
   const counts = useMemo(() => {
     const base: Record<FilterTab, number> = {
       all: 0,
-      tech: 0,
-      entertainment: 0,
       x: 0,
       youtube: 0,
+      tech: 0,
+      entertainment: 0,
     };
     if (!currentIssue) return base;
     base.all = currentIssue.items.length;
@@ -341,12 +444,17 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
     return base;
   }, [currentIssue]);
 
+  const visibleTabs = useMemo(
+    () => ALL_TABS.filter((t) => t.key === 'all' || counts[t.key] > 0),
+    [counts],
+  );
+
   const byCategory = useMemo(() => {
     const map: Record<DigestCategory, DigestItem[]> = {
-      tech: [],
-      entertainment: [],
       x: [],
       youtube: [],
+      tech: [],
+      entertainment: [],
     };
     if (!currentIssue) return map;
     for (const item of currentIssue.items) {
@@ -365,7 +473,8 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.content.toLowerCase().includes(q) ||
-        (item.sourceName ?? '').toLowerCase().includes(q) ||
+        (item.authorName ?? '').toLowerCase().includes(q) ||
+        (item.authorHandle ?? '').toLowerCase().includes(q) ||
         (item.creator ?? '').toLowerCase().includes(q)
       );
     });
@@ -376,18 +485,14 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
       <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center px-6 text-center">
         <Sparkles className="mb-4 h-10 w-10 text-orange-500" />
         <h1 className="font-serif text-3xl font-bold">Daily Pulse 暂无期数</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          在 n8n 运行一键采集并提交 JSON 到 <code>content/digests/</code> 后会自动出现在这里。
-        </p>
       </main>
     );
   }
 
-  // Pick a visual-rich hero story (preferring one with a real thumbnail)
   const heroHighlight = currentIssue.highlights[0];
   const heroItem =
     currentIssue.items.find((it) => it.id === heroHighlight?.itemId) ??
-    currentIssue.items.find((it) => it.thumbnail && !it.isVideo) ??
+    currentIssue.items.find((it) => it.thumbnail) ??
     currentIssue.items[0];
   const restHighlights = currentIssue.highlights.slice(1, 5);
   const isOverview = activeTab === 'all' && !query.trim();
@@ -414,11 +519,11 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                   Daily Pulse
                 </span>
                 <span className="hidden text-xs font-medium text-zinc-400 sm:inline">
-                  每日脉搏
+                  X · YouTube 深度精选
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                第 {currentIssue.date} 期 · 站内聚合 {currentIssue.totalSources} 条内容
+                {currentIssue.collectedAt} · {counts.x} 条推文 · {counts.youtube} 条视频
               </p>
             </div>
           </button>
@@ -430,8 +535,8 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜站内新闻、X 或视频…"
-                className="h-9 w-full rounded-xl border border-zinc-200/90 bg-white pl-9 pr-3 text-xs text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:ring-orange-950"
+                placeholder="搜作者、推文正文或视频…"
+                className="h-9 w-full rounded-xl border border-zinc-200/90 bg-white pl-9 pr-3 text-xs text-zinc-800 outline-none transition placeholder:text-zinc-400 focus:border-orange-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               />
             </div>
 
@@ -441,12 +546,15 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                 <select
                   aria-label="选择期数"
                   value={currentIssue.id}
-                  onChange={(e) => setSelectedIssueId(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedIssueId(e.target.value);
+                    setActiveTab('all');
+                  }}
                   className="h-9 rounded-xl border border-zinc-200/90 bg-white pl-8 pr-3 text-xs font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-orange-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 >
                   {issues.map((issue) => (
                     <option key={issue.id} value={issue.id}>
-                      {issue.date}（{issue.totalSources}）
+                      {issue.collectedAt}（{issue.totalSources}）
                     </option>
                   ))}
                 </select>
@@ -475,10 +583,9 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
           </div>
         </div>
 
-        {/* Category nav strip */}
         <div className="border-t border-zinc-200/60 dark:border-zinc-800/70">
           <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-5 py-2 sm:px-8">
-            {TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const active = activeTab === tab.key;
               return (
                 <button
@@ -509,14 +616,13 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
       </header>
 
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Mobile search */}
         <div className="relative mb-6 md:hidden">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜站内新闻、X 或视频…"
+            placeholder="搜作者、推文正文或视频…"
             className="h-10 w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-orange-400 dark:border-zinc-700 dark:bg-zinc-900"
           />
         </div>
@@ -538,7 +644,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                       className="transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
                   <div className="relative z-10 mt-auto flex flex-col p-7 sm:p-9">
                     <div className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-[11px] font-bold tracking-wider text-white shadow-sm">
                       <Flame className="h-3.5 w-3.5" />
@@ -552,7 +658,8 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                     </p>
                     <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-zinc-300">
                       <span>
-                        {heroItem.sourceName || heroItem.source} · {currentIssue.collectedAt}
+                        {heroItem.creator || heroItem.sourceName || heroItem.source} ·{' '}
+                        {currentIssue.collectedAt}
                       </span>
                       <span className="inline-flex items-center gap-1 font-semibold text-white">
                         进入站内阅读
@@ -562,7 +669,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                   </div>
                 </Link>
 
-                {/* Top 5 Ranked List with Thumbnails */}
+                {/* Top 5 List with Thumbnails */}
                 <div className="flex flex-col rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/80 lg:col-span-5">
                   <div className="mb-4 flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                     <div className="flex items-center gap-2">
@@ -571,7 +678,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                         今日 Top 5 精选
                       </h2>
                     </div>
-                    <span className="text-[11px] text-zinc-400">点击站内阅读</span>
+                    <span className="text-[11px] text-zinc-400">站内阅读</span>
                   </div>
 
                   <div className="flex flex-1 flex-col justify-between divide-y divide-zinc-100 dark:divide-zinc-800/80">
@@ -582,15 +689,10 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                       const href = targetItem
                         ? `/articles/${currentIssue.id}/${targetItem.id}`
                         : h.url;
-                      const Wrapper = targetItem ? Link : 'a';
-                      const extraProps = targetItem
-                        ? {}
-                        : { target: '_blank', rel: 'noopener noreferrer' };
                       return (
-                        <Wrapper
+                        <Link
                           key={h.url + i}
                           href={href}
-                          {...extraProps}
                           className="group flex items-center gap-4 py-3.5 first:pt-1 last:pb-1"
                         >
                           <span className="w-6 shrink-0 font-serif text-xl font-black text-orange-500/80">
@@ -613,7 +715,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                               className="transition-transform duration-300 group-hover:scale-105"
                             />
                           </div>
-                        </Wrapper>
+                        </Link>
                       );
                     })}
                   </div>
@@ -621,18 +723,18 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
               </section>
             )}
 
-            {/* Tech & AI Section */}
-            {byCategory.tech.length > 0 && (
+            {/* X Deep Feed Section */}
+            {byCategory.x.length > 0 && (
               <section>
                 <SectionHeader
-                  title="科技与 AI"
-                  subtitle="前沿模型、行业动态与技术深度观察"
-                  count={byCategory.tech.length}
-                  onMore={() => setActiveTab('tech')}
+                  title="𝕏 X 深度动态"
+                  subtitle="经 FxTwitter 深度采集完整正文、作者头像、原图/原视频与 5 维真实互动数据，按热度排序"
+                  count={byCategory.x.length}
+                  onMore={() => setActiveTab('x')}
                 />
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {byCategory.tech.slice(0, 6).map((item) => (
-                    <EditorialCard key={item.id} item={item} issueId={currentIssue.id} />
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {byCategory.x.slice(0, 9).map((item) => (
+                    <XPostCard key={item.id} item={item} issueId={currentIssue.id} />
                   ))}
                 </div>
               </section>
@@ -643,48 +745,31 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
               <section className="rounded-3xl bg-zinc-950 p-6 shadow-xl sm:p-8">
                 <SectionHeader
                   title="YouTube 热门视频"
-                  subtitle="点击卡片即可在站内直接播放视频并查看简介"
+                  subtitle="点击卡片即可在站内直接播放视频并查看频道与简介"
                   count={byCategory.youtube.length}
                   onMore={() => setActiveTab('youtube')}
                   dark
                 />
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {byCategory.youtube.slice(0, 6).map((item) => (
+                  {byCategory.youtube.slice(0, 9).map((item) => (
                     <VideoCard key={item.id} item={item} issueId={currentIssue.id} />
                   ))}
                 </div>
               </section>
             )}
 
-            {/* Entertainment Section */}
-            {byCategory.entertainment.length > 0 && (
+            {/* Legacy sections for older archive issues */}
+            {byCategory.tech.length > 0 && (
               <section>
                 <SectionHeader
-                  title="娱乐与文化"
-                  subtitle="影视、音乐、潮流与流行文化热点"
-                  count={byCategory.entertainment.length}
-                  onMore={() => setActiveTab('entertainment')}
+                  title="科技与 AI（历史归档）"
+                  subtitle="来自早期多源期数的科技新闻"
+                  count={byCategory.tech.length}
+                  onMore={() => setActiveTab('tech')}
                 />
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {byCategory.entertainment.slice(0, 6).map((item) => (
-                    <EditorialCard key={item.id} item={item} issueId={currentIssue.id} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* X Social Section */}
-            {byCategory.x.length > 0 && (
-              <section>
-                <SectionHeader
-                  title="X 热门讨论"
-                  subtitle="精选社交平台上的 AI、科技与热点观点"
-                  count={byCategory.x.length}
-                  onMore={() => setActiveTab('x')}
-                />
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {byCategory.x.slice(0, 6).map((item) => (
-                    <EditorialCard key={item.id} item={item} issueId={currentIssue.id} />
+                  {byCategory.tech.slice(0, 6).map((item) => (
+                    <LegacyArticleCard key={item.id} item={item} issueId={currentIssue.id} />
                   ))}
                 </div>
               </section>
@@ -696,7 +781,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
               <h2 className="font-serif text-2xl font-bold text-zinc-900 dark:text-zinc-50">
                 {query.trim()
                   ? `“${query.trim()}” 的搜索结果`
-                  : TABS.find((t) => t.key === activeTab)?.label}
+                  : ALL_TABS.find((t) => t.key === activeTab)?.label}
                 <span className="ml-2 text-sm font-normal text-zinc-400">
                   {filteredItems.length} 条
                 </span>
@@ -705,7 +790,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
 
             {filteredItems.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-16 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
-                没有匹配的内容，换个关键词或分类试试。
+                没有匹配的内容，换个关键词试试。
               </div>
             ) : activeTab === 'youtube' ? (
               <div className="rounded-3xl bg-zinc-950 p-6 sm:p-8">
@@ -716,10 +801,16 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
                 </div>
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredItems.map((item) => (
-                  <EditorialCard key={item.id} item={item} issueId={currentIssue.id} />
-                ))}
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filteredItems.map((item) =>
+                  item.category === 'x' ? (
+                    <XPostCard key={item.id} item={item} issueId={currentIssue.id} />
+                  ) : item.category === 'youtube' ? (
+                    <VideoCard key={item.id} item={item} issueId={currentIssue.id} />
+                  ) : (
+                    <LegacyArticleCard key={item.id} item={item} issueId={currentIssue.id} />
+                  ),
+                )}
               </div>
             )}
           </section>
@@ -727,10 +818,9 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
       </main>
 
       <footer className="mt-16 border-t border-zinc-200/80 py-9 text-center text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
-        Daily Pulse · 内容由 n8n 一键采集入库并支持站内阅读，原文链接仅作参考来源标注
+        Daily Pulse · 聚焦 X 深度动态与 YouTube 热门视频 · 全站支持站内阅读与播放
       </footer>
 
-      {/* AI Full Briefing Modal */}
       {showBriefing && currentIssue.rawMarkdown && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
