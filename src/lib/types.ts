@@ -16,6 +16,22 @@ export interface TweetQuote {
   url: string;
 }
 
+export interface EmbeddedTweet {
+  id: string;
+  url: string;
+  authorName: string;
+  authorHandle: string;
+  authorAvatar?: string;
+  authorVerified?: boolean;
+  date?: string;
+  text?: string;
+  isArticle?: boolean;
+  articleTitle?: string;
+  articlePreview?: string;
+  coverImage?: string;
+  metrics?: TweetMetrics;
+}
+
 export interface DigestHighlight {
   title: string;
   summary: string;
@@ -74,6 +90,7 @@ export interface DigestIssue {
   realImageCount?: number;
   highlights: DigestHighlight[];
   items: DigestItem[];
+  embeddedTweets?: Record<string, EmbeddedTweet>;
   rawMarkdown?: string;
 }
 
