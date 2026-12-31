@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import CoverImage from '@/components/CoverImage';
+import RichMarkdown from '@/components/RichMarkdown';
 import { CATEGORY_META, findArticle, loadAllDigests } from '@/lib/digests';
 import { formatCount } from '@/lib/types';
 
@@ -165,16 +166,49 @@ export default async function ArticlePage({
 
         {/* Full In-Site Text Body */}
         <div className="rounded-3xl border border-zinc-200/80 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/80 sm:p-10">
-          <div className="mb-5 flex items-center gap-2 border-b border-zinc-100 pb-3 text-xs font-semibold uppercase tracking-widest text-orange-600 dark:border-zinc-800 dark:text-orange-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{item.category === 'x' ? '完整推文内容' : '站内正文与简介'}</span>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {item.isArticle
+                  ? 'X 长文完整正文（已站内采集）'
+                  : item.category === 'x'
+                    ? '完整推文内容'
+                    : '站内正文与简介'}
+              </span>
+            </div>
+            {item.isArticle && item.articleReadMinutes && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-medium text-orange-700 dark:bg-orange-950/50 dark:text-orange-300">
+                <Clock className="h-3 w-3" />
+                约 {item.articleReadMinutes} 分钟阅读
+              </span>
+            )}
           </div>
 
-          <div className="space-y-4 whitespace-pre-line text-[17px] leading-8 text-zinc-800 dark:text-zinc-200">
-            {paragraphs.map((p, idx) => (
-              <p key={idx}>{p}</p>
-            ))}
-          </div>
+          {/* Intro text when item is an X Article */}
+          {item.isArticle && item.content && (
+            <div className="mb-6 space-y-3 rounded-2xl bg-zinc-50 p-5 text-[16px] leading-8 text-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-200">
+              {paragraphs.map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+          )}
+
+          {item.isArticle && item.articleTitle && (
+            <h1 className="mb-6 font-serif text-3xl font-bold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+              {item.articleTitle}
+            </h1>
+          )}
+
+          {item.isArticle && item.articleMarkdown ? (
+            <RichMarkdown markdown={item.articleMarkdown} />
+          ) : (
+            <div className="space-y-4 whitespace-pre-line text-[17px] leading-8 text-zinc-800 dark:text-zinc-200">
+              {paragraphs.map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+          )}
 
           {/* Quoted Tweet */}
           {item.quote && (

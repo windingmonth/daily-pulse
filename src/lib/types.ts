@@ -45,6 +45,10 @@ export interface DigestItem {
   thumbnailSource?: 'scraped' | 'search' | 'generated';
   isVideo?: boolean;
   youtubeId?: string;
+  isArticle?: boolean;
+  articleTitle?: string;
+  articleReadMinutes?: number;
+  articleMarkdown?: string;
   authorName?: string;
   authorHandle?: string;
   authorAvatar?: string;

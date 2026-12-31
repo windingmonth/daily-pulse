@@ -185,9 +185,25 @@ function XPostCard({ item, issueId }: { item: DigestItem; issueId: string }) {
       </div>
 
       {/* Tweet text */}
-      <p className="mb-3.5 line-clamp-5 whitespace-pre-line text-[14px] leading-relaxed text-zinc-800 transition-colors group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
+      <p className="mb-3 line-clamp-4 whitespace-pre-line text-[14px] leading-relaxed text-zinc-800 transition-colors group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
         {item.content || item.summary}
       </p>
+
+      {/* X Article badge & title */}
+      {item.isArticle && item.articleTitle && (
+        <div className="mb-3 rounded-xl border border-orange-200/70 bg-orange-50/60 px-3.5 py-2.5 dark:border-orange-900/50 dark:bg-orange-950/30">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+            <FileText className="h-3.5 w-3.5" />
+            <span>
+              X 长文全文已采集
+              {item.articleReadMinutes ? ` · 约 ${item.articleReadMinutes} 分钟阅读` : ''}
+            </span>
+          </div>
+          <h3 className="line-clamp-2 font-serif text-[15px] font-bold leading-snug text-zinc-900 group-hover:text-orange-700 dark:text-zinc-50 dark:group-hover:text-orange-300">
+            {item.articleTitle}
+          </h3>
+        </div>
+      )}
 
       {/* Media gallery (real photos or video thumbnail) */}
       {hasRealMedia && (
