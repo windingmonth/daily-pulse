@@ -22,6 +22,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { ArcadeEntryBanner, ArcadeHeaderButton } from '@/components/ArcadeEntryBanner';
 import CoverImage from '@/components/CoverImage';
 import RichMarkdown from '@/components/RichMarkdown';
 import { formatCount, type DigestCategory, type DigestIssue, type DigestItem } from '@/lib/types';
@@ -504,6 +505,8 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
               </select>
             </div>
 
+            <ArcadeHeaderButton />
+
             {currentIssue.rawMarkdown && (
               <button
                 type="button"
@@ -583,8 +586,10 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
         </div>
 
         {isOverview ? (
-          <div className="space-y-16">
-            {/* Dramatic Bento Hero */}
+          <>
+            <ArcadeEntryBanner />
+            <div className="space-y-16">
+              {/* Dramatic Bento Hero */}
             {heroItem && (
               <section className="grid gap-5 lg:grid-cols-12">
                 <Link
@@ -749,6 +754,7 @@ export default function DigestPortal({ issues }: { issues: DigestIssue[] }) {
               </section>
             )}
           </div>
+          </>
         ) : (
           <section>
             <h2 className="mb-6 text-2xl font-black tracking-tight text-zinc-900 dark:text-white">

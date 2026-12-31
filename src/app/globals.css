@@ -50,3 +50,126 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+@keyframes arcade-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arcade-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes ship-hover {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-18deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-12deg);
+  }
+}
+
+@keyframes radar-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(200%);
+    opacity: 0;
+  }
+}
+
+@keyframes thruster-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.arcade-border-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5px;
+}
+
+.arcade-border-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    #38bdf8,
+    #6366f1,
+    #d946ef,
+    #f97316,
+    #facc15,
+    #22d3ee,
+    #38bdf8
+  );
+  animation: arcade-spin 4.5s linear infinite;
+  z-index: 0;
+}
+
+.arcade-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: arcade-shimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.arcade-ship-float {
+  animation: ship-hover 2.4s ease-in-out infinite;
+}
+
+.arcade-thruster {
+  animation: thruster-pulse 0.65s ease-in-out infinite;
+}
+
+.arcade-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(56, 189, 248, 0.14),
+    rgba(192, 132, 252, 0.08),
+    transparent
+  );
+  animation: radar-scan 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.arcade-starfield {
+  background-image: radial-gradient(rgba(186, 230, 253, 0.85) 1px, transparent 1px),
+    radial-gradient(rgba(196, 181, 253, 0.7) 1px, transparent 1px),
+    radial-gradient(rgba(56, 189, 248, 0.55) 1.5px, transparent 1.5px);
+  background-size: 90px 70px, 130px 110px, 170px 140px;
+  background-position: 10px 15px, 45px 38px, 80px 10px;
+}
